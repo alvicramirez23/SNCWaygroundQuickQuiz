@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wayground Style Quiz - Standard Normal Curve</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --bg-color: #2D033B; /* Deep Purple */
+            --card-bg: #4c1a57; /* Lighter Purple for cards */
+            --text-color: #ffffff;
+            --accent-color: #E2B714; /* Gold/Yellow for highlights */
+            --correct-color: #00C985; /* Green */
+            --wrong-color: #FF455B; /* Red */
+            --btn-hover: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Layout --- */
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-top: 60px; /* Space for fixed header */
+        }
+
+        /* --- Header/Top Bar --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        .timer-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .timer-badge.warning {
+            background: var(--wrong-color);
+            animation: pulse-fast 1s infinite;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s ease;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Start Screen --- */
+        .start-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        /* Input Styling */
+        .name-input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-size: 1.1rem;
+            font-family: inherit;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .name-input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* --- Question Screen --- */
+        .question-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        /* Progress Bar (Visual only, distinct from timer) */
+        .question-progress {
+            height: 4px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 2px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .question-progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .math-expr {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .image-container {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Feedback Styles */
+        .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            border-color: var(--correct-color) !important;
+            color: #fff;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            border-color: var(--wrong-color) !important;
+            opacity: 0.7;
+        }
+
+        .option-btn.dimmed {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* --- Result Screen --- */
+        .result-card {
+            text-align: center;
+            width: 100%;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px auto;
+            box-shadow: 0 0 30px rgba(226, 183, 20, 0.4);
+        }
+
+        .student-name-display {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin: 10px 0;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .instruction-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 5px solid var(--accent-color);
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            font-size: 0.95rem;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .reward-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed var(--accent-color);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px auto;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 1s ease;
+        }
+
+        /* --- Buttons --- */
+        .primary-btn {
+            background-color: var(--accent-color);
+            color: #2D033B;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 0 #bfa024;
+            margin-top: 20px;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #bfa024;
+        }
+
+        .primary-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #bfa024;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse-fast {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Mobile Tweaks --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .question-text { font-size: 1.2rem; }
+            .option-btn { padding: 15px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="logo">WAYGROUND QUIZ</div>
+        <!-- Timer Display in Header -->
+        <div id="timer-badge" class="timer-badge" style="display: none;">
+            <span>⏱️</span>
+            <span id="timer-count">30</span>s
+        </div>
+        <div style="font-weight: bold;">Score: <span id="current-score">0</span></div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <div class="start-card">
+                <h1>Standard Normal Curve</h1>
+                <p class="subtitle">10 Questions • Assessment</p>
+                <div style="margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px;">
+                    <strong>Subject Teacher:</strong> Alvic Ramirez<br>
+                    <strong>Topic:</strong> Statistics / Normal Distribution<br>
+                    <strong>Time:</strong> 30s per question
+                </div>
+                
+                <input type="text" id="student-name" class="name-input" placeholder="Enter your COMPLETE NAME" required>
+                <div id="name-error" style="color: var(--wrong-color); display: none; margin-bottom: 10px;">Please enter your name to start.</div>
+
+                <button class="primary-btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="question-card">
+                <div class="question-progress">
+                    <div class="question-progress-fill" id="progress-fill"></div>
+                </div>
+                <div id="question-text" class="question-text"></div>
+                <div id="image-container" class="image-container"></div>
+            </div>
+            <div id="options-grid" class="options-grid">
+                <!-- Options injected here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <div class="result-card">
+                <h1>Quiz Completed!</h1>
+                
+                <!-- Name Display -->
+                <div class="student-name-display" id="final-student-name">Student Name</div>
+                
+                <p>Your Final Score:</p>
+                <div class="score-circle">
+                    <span id="final-score-display">0%</span>
+                </div>
+                
+                <!-- Instruction Box -->
+                <div class="instruction-box">
+                    <strong>📷 RECORDING INSTRUCTION:</strong><br>
+                    Please screenshot this entire screen (including your name and score) and send it to the <strong>Subject GC</strong> for recording purposes.
+                </div>
+
+                <!-- Sticker Reward Container -->
+                <div id="reward-section" class="reward-box" style="display:none;">
+                    <h3 style="margin-top:0; color:var(--accent-color);">🌟 Reward Earned! 🌟</h3>
+                    <div id="stickers-visual" style="font-size: 2.5rem; letter-spacing: 5px; margin: 10px 0; word-wrap: break-word;"></div>
+                    <p id="stickers-text" style="margin-bottom:0; font-weight:bold;"></p>
+                </div>
+
+                <p id="feedback-text" style="font-size: 1.2rem; margin-bottom: 30px;"></p>
+                <!-- Button removed -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data parsed from the uploaded PDF
+        const quizData = [
+            {
+                question: "1. What is the total area under the normal curve in a standard normal distribution?",
+                options: ["1", "2", "4", "3"],
+                correct: 0 // "1"
+            },
+            {
+                question: "2. What should be the value of the mean and standard deviation in a standard normal curve?",
+                options: [
+                    "Mean = 0, SD = 0",
+                    "Mean = 1, SD = 0",
+                    "Mean = 1, SD = 1",
+                    "Mean = 0, SD = 1"
+                ],
+                correct: 3 // "mean=0, SD=1"
+            },
+            {
+                question: "3. Find the area under the standard normal curve of <span class='math-expr'>z = -2.67</span> (Area from Mean)",
+                options: ["0.0869", "0.0008", "0.1234", "0.4962"],
+                correct: 3 // Matches 0.4962 (Area from Mean)
+            },
+            {
+                question: "4. Find the area under the standard normal distribution curve of <span class='math-expr'>z = 0.27</span> (Area from Mean)",
+                options: ["0.3897", "0.3936", "0.4892", "0.1064"],
+                correct: 3 // Matches 0.1064 (Area from Mean)
+            },
+            {
+                question: "5. Find the area under the standard normal distribution curve of <span class='math-expr'>z = -1.53</span> (Area from Mean)",
+                options: ["0.5630", "0.0630", "0.5000", "0.4370"],
+                correct: 3 // Matches 0.4370 (Area from Mean) to keep consistency with Q3/Q4
+            },
+            {
+                question: "6. Find the area under the standard normal curve of <span class='math-expr'>z = -3</span> (Area from Mean)",
+                options: ["0.4987", "0.1234", "0.0869", "0.0008"],
+                correct: 0 // Matches 0.4987
+            },
+            {
+                question: "7. Find the area under the standard normal distribution curve of <span class='math-expr'>z = -1.19</span> (Area from Mean)",
+                options: ["0.9204", "0.3830", "0.0047", "0.4981"],
+                correct: 1 // Matches 0.3830
+            },
+            {
+                question: "8. What is the z-score with an area of 0.2734 (from mean)?",
+                options: ["0.75", "0.25", "0.5", "1"],
+                correct: 0 // z=0.75
+            },
+            {
+                question: "9. Which of the following graphs illustrates standard normal curve?",
+                options: ["Straight Line", "Bell-Shaped Curve", "U-Shaped Curve", "Skewed Curve"],
+                correct: 1 // Bell-Shaped
+            },
+            {
+                question: "10. This data is normally distributed. What percent of the data is in the shaded region (-1SD to +1SD)?",
+                image: true, // Triggers SVG generation
+                options: ["68%", "95%", "50%", "99.7%"],
+                correct: 0 // 68% (Empirical Rule)
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswering = false;
+        let studentName = "";
+        
+        // Timer Variables
+        let timeLeft = 30;
+        let timerInterval = null;
+        const TIME_PER_QUESTION = 30;
+
+        function startQuiz() {
+            // Name Validation
+            const nameInput = document.getElementById('student-name');
+            const nameError = document.getElementById('name-error');
+            
+            if (nameInput.value.trim() === "") {
+                nameError.style.display = 'block';
+                nameInput.focus();
+                return;
+            }
+            
+            studentName = nameInput.value.trim();
+            nameError.style.display = 'none';
+
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            document.getElementById('timer-badge').style.display = 'flex';
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state
+            clearInterval(timerInterval);
+            isAnswering = true;
+            timeLeft = TIME_PER_QUESTION;
+            updateTimerDisplay();
+            
+            // Start Timer
+            startTimer();
+
+            const data = quizData[currentQuestionIndex];
+            
+            // Update Text
+            document.getElementById('question-text').innerHTML = data.question;
+            
+            // Update Image (for Q10)
+            const imgContainer = document.getElementById('image-container');
+            imgContainer.innerHTML = '';
+            
+            if (data.image) {
+                const svgContent = `
+                <svg width="300" height="150" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="10" y1="130" x2="290" y2="130" stroke="white" stroke-width="2" />
+                    <path d="M 10 130 C 60 130, 100 20, 150 20 C 200 20, 240 130, 290 130" 
+                          fill="none" stroke="#E2B714" stroke-width="3"/>
+                    <path d="M 110 130 L 110 55 Q 150 20 190 55 L 190 130 Z" 
+                          fill="rgba(226, 183, 20, 0.4)" />
+                    <text x="150" y="145" fill="white" font-size="10" text-anchor="middle">Mean</text>
+                    <text x="110" y="145" fill="white" font-size="10" text-anchor="middle">-1SD</text>
+                    <text x="190" y="145" fill="white" font-size="10" text-anchor="middle">+1SD</text>
+                </svg>`;
+                imgContainer.innerHTML = svgContent;
+            }
+
+            // Generate Options
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                grid.appendChild(btn);
+            });
+
+            // Update Progress Bar
+            const progressPct = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPct}%`;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timer-count');
+            const badgeEl = document.getElementById('timer-badge');
+            timerEl.innerText = timeLeft;
+            
+            if (timeLeft <= 10) {
+                badgeEl.classList.add('warning');
+            } else {
+                badgeEl.classList.remove('warning');
+            }
+        }
+
+        function handleTimeout() {
+            if (!isAnswering) return;
+            isAnswering = false;
+            clearInterval(timerInterval);
+
+            // Auto-fail logic
+            const data = quizData[currentQuestionIndex];
+            const correctIndex = data.correct;
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            // Highlight correct answer only
+            buttons[correctIndex].classList.add('correct');
+            buttons.forEach(b => {
+                if (b !== buttons[correctIndex]) b.classList.add('dimmed');
+            });
+
+            // Move next
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function checkAnswer(selectedIndex, btn) {
+            if (!isAnswering) return;
+            isAnswering = false;
+            clearInterval(timerInterval);
+
+            const data = quizData[currentQuestionIndex];
+            const correctIndex = data.correct;
+            const buttons = document.querySelectorAll('.option-btn');
+
+            if (selectedIndex === correctIndex) {
+                btn.classList.add('correct');
+                score += 1000;
+                document.getElementById('current-score').innerText = score;
+            } else {
+                btn.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            // Dim others
+            buttons.forEach(b => {
+                if (b !== btn && b !== buttons[correctIndex]) {
+                    b.classList.add('dimmed');
+                }
+            });
+
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            document.getElementById('timer-badge').style.display = 'none';
+            document.getElementById('progress-fill').style.width = '100%';
+
+            // Set Name
+            document.getElementById('final-student-name').innerText = studentName;
+
+            // Calculate percentage
+            const totalPoints = quizData.length * 1000;
+            const percentage = Math.round((score / totalPoints) * 100);
+            
+            document.getElementById('final-score-display').innerText = `${percentage}%`;
+            
+            // --- Sticker Reward Logic ---
+            const stickersCount = Math.floor(score / 1000);
+            const rewardSection = document.getElementById('reward-section');
+            const stickersVisual = document.getElementById('stickers-visual');
+            const stickersText = document.getElementById('stickers-text');
+
+            if (stickersCount > 0) {
+                rewardSection.style.display = 'block';
+                let stickerEmojis = '';
+                for (let i = 0; i < stickersCount; i++) {
+                    stickerEmojis += '⭐ '; 
+                }
+                stickersVisual.innerHTML = stickerEmojis;
+                stickersText.innerText = `You earned ${stickersCount} Sticker${stickersCount !== 1 ? 's' : ''}!`;
+            } else {
+                rewardSection.style.display = 'none';
+            }
+            
+            const feedback = document.getElementById('feedback-text');
+            if (percentage === 100) feedback.innerText = "Perfection! 🏆";
+            else if (percentage >= 70) feedback.innerText = "Great job! Keep it up! 🌟";
+            else feedback.innerText = "Good effort! Try again to improve! 📚";
+        }
+    </script>
+</body>
+</html>\
